@@ -12,6 +12,10 @@ Pre-existing open-source foundation begun October 2026. The registry-first archi
 
 v0.1 provides a versioned JSON hardware manifest, validation CLI, Omega1 inventory, and automated tests. Primitive URDF/SDF generation and headless Gazebo prototype motion are available; a 3D assembler and physically calibrated Omega1 simulation are not yet implemented. JSON keeps this initial scaffold dependency-free and is also valid YAML 1.2.
 
+## Digital twin integration
+
+See the [shared roadmap](docs/roadmap.md#darkstar-robotics-integration) for Omega1 calibration, reproducible simulation assets and the planned RealmForge world handoff.
+
 ## Ubuntu development
 
 ```bash

@@ -10,3 +10,11 @@
 8. Expose validated engineering operations through MCP.
 
 First simulation acceptance: a clean environment can generate the model, spawn Omega1, send a velocity command, and observe displacement with documented commands and tests.
+
+
+## Darkstar Robotics integration
+
+The first ecosystem milestone is the living-room world in RealmForge XR. The RobotForge foundation contributes measured Omega1 registry data, reproducible URDF/SDF, and motion acceptance evidence. The RobotForge app owns robot editing and simulation launch. Keep source and calibration provenance on robot revisions so the same model can be exercised against the RealmForge world geometry. Later ground robots, humanoids and drones will have motion-specific validation.
+
+- [Shared Darkstar Robotics plan](https://github.com/abelxmendoza/RobotForge-Hackathon/blob/main/docs/superpowers/plans/2026-11-29-darkstar-robotics.md)
+- [Living-room capture plan](https://github.com/abelxmendoza/RobotForge-Hackathon/blob/main/docs/superpowers/plans/2026-11-29-realsense-lingbot-map.md)
