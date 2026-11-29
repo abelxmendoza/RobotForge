@@ -56,3 +56,39 @@ Acceptance checks wheel-derived odometry, not independent ground-truth pose. Pas
 ## Black viewport fallback
 
 The generator now includes ambient light, a directional sun and contrasting materials. The supplied GUI config starts near the small rover. If the default OGRE2 renderer stays black, try `QT_XCB_GL_INTEGRATION=xcb_glx gz sim -r --render-engine-gui ogre --gui-config config/gazebo.config /tmp/omega1.sdf`. This selects the compatibility renderer without changing system graphics settings.
+
+## Drive from the Omega-Code Robot Controller
+
+Start the RobotForge Gazebo world as above. To isolate it from other Gazebo
+sessions, set `GZ_PARTITION=robotforge_omega1` in both the simulator and
+bridge terminals before launching either.
+
+From the RobotForge checkout, in the bridge terminal:
+
+```bash
+pip install -e '.[omega-controller]'
+robotforge-omega-controller
+```
+
+From the Omega-Code checkout, start the controller UI:
+
+```bash
+cd ui/robot-controller-ui
+npm ci
+npm run dev
+```
+
+Open http://localhost:3000/robotforge and use the drive controls. This page
+selects **Sim Backend** without changing the saved connection mode.
+The bridge occupies the same port as Omega-Code's standalone SIL backend. Run
+one or the other on port 8000. If the UI runs on a different local origin,
+pass it explicitly, for example
+`robotforge-omega-controller --origin http://127.0.0.1:3000`.
+
+The bridge translates forward, reverse, left, right, stop, and speed commands
+to the RobotForge prototype's Gazebo velocity topic. It supports timed drive
+commands and sends stop when the driving WebSocket disconnects. Keep Gazebo's
+window open to observe the rover. This integration covers drive control.
+The prototype does not provide camera, servos, physical telemetry, or
+autonomy through this WebSocket. A killed bridge or broken Gazebo transport
+can prevent a final stop command from reaching the simulator.

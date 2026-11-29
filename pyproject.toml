@@ -11,10 +11,12 @@ dependencies = []
 
 [project.optional-dependencies]
 dev = ["pytest>=7"]
+omega-controller = ["websockets>=14,<17"]
 importers = ["xacro>=2.0,<3"]
 
 [project.scripts]
 robotforge = "robotforge.cli:main"
+robotforge-omega-controller = "robotforge.omega_controller:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
