@@ -126,18 +126,21 @@ class Controller:
                 await drive("stop", 0)
 
 
-async def run(origin):
+async def run(origin, port):
     controller = Controller()
-    async with serve(controller.handle, "localhost", 8000, origins=[origin],
+    async with serve(controller.handle, "localhost", port, origins=[origin],
                      max_size=8192, ping_interval=5, ping_timeout=5):
-        print(f"Omega1 simulation controller on ws://localhost:8000/ws/movement ({origin})", flush=True)
+        print(f"Omega1 simulation controller on ws://localhost:{port}/ws/movement ({origin})", flush=True)
         await asyncio.Future()
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--origin", default="http://localhost:3000", help="Exact browser origin of Omega-Code")
+    parser.add_argument("--port", type=int, default=8000, help="Loopback WebSocket port")
     args = parser.parse_args()
+    if not 1 <= args.port <= 65535:
+        parser.error("--port must be between 1 and 65535")
     if not shutil.which("gz"):
         parser.error("Install Gazebo Harmonic and make gz available on PATH")
     try:
@@ -147,7 +150,7 @@ def main():
     if TOPIC.replace("/cmd_vel", "/odometry") not in topics.stdout.splitlines():
         parser.error("Start the RobotForge Omega1 Gazebo world first, using the same GZ_PARTITION")
     try:
-        asyncio.run(run(args.origin))
+        asyncio.run(run(args.origin, args.port))
     except KeyboardInterrupt:
         pass
 

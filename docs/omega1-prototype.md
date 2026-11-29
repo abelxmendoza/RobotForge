@@ -81,7 +81,9 @@ npm run dev
 Open http://localhost:3000/robotforge and use the drive controls. This page
 selects **Sim Backend** without changing the saved connection mode.
 The bridge occupies the same port as Omega-Code's standalone SIL backend. Run
-one or the other on port 8000. If the UI runs on a different local origin,
+one or the other on port 8000. To use both simultaneously, start the RobotForge
+bridge with `--port 8001` and start or build Omega-Code with
+`NEXT_PUBLIC_ROBOTFORGE_PORT=8001`. If the UI runs on a different local origin,
 pass it explicitly, for example
 `robotforge-omega-controller --origin http://127.0.0.1:3000`.
 
