@@ -43,3 +43,32 @@ These ROS commands are documented setup steps, not a claim of successful ROS ver
 `robotforge generate-sdf robots/omega1/robot.json` fails until required geometry, masses, drive arrangement, and source evidence are supplied. See hardware.md. Two-wheel differential drive plus a caster and four-wheel skid steer are supported. A runnable assumed-parameter Omega1 prototype is documented in [omega1-prototype.md](omega1-prototype.md); mecanum wheels require a separate controller/contact model.
 
 Manifest geometry is SI: metres, kilograms, radians. `chassis_mass_kg` excludes wheels and caster. `wheel_separation_m` is wheel centre-to-centre. Source evidence is mandatory. `measured` is a user assertion, not independent certification. Primitive inertia assumes uniform solids; it is a documented approximation rather than measured inertia.
+
+## Scanned environments (Echo-3 Mesh)
+
+A robot can drive inside a real room instead of an empty plane. Scan the
+space with SpAItial Echo-3 Mesh (iOS app or Developer API) and convert the
+metric GLB with px4-autonomous-missions, which writes a static model with a
+budgeted collision mesh and an `asset_manifest.json`:
+
+```bash
+# in px4-autonomous-missions
+python tools/sim_asset.py scan-import textured_mesh.glb --name living_room --spawn=-1.5,0
+```
+
+Then pass the model directory to the world generator:
+
+```python
+from robotforge.gazebo import simulation_world
+sdf = simulation_world(description, drive, environment="../px4-autonomous-missions/models_scanned/living_room")
+```
+
+or `python scripts/compatibility.py ... --environment <dir>`. The environment
+is inlined with absolute asset URIs, so no `GZ_SIM_RESOURCE_PATH` is needed.
+It must be static, and every asset must sit inside its own directory.
+Set the robot's spawn pose in its description; the `--spawn` report from
+the importer gives the floor height at a point. The scan origin is the
+footprint centre with the lowest surface at z = 0.
+
+Not verified yet: driving any robot inside a real scan, or contact quality
+of decimated scan collision under wheels.

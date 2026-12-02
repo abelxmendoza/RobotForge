@@ -16,6 +16,7 @@ def main():
     parser.add_argument('--turtlebot3-description', type=Path, required=True, help='Official turtlebot3_description package directory')
     parser.add_argument('--output', type=Path, default=Path('work/compatibility'))
     parser.add_argument('--motion', action='store_true', help='Launch bounded headless Gazebo forward and turn tests')
+    parser.add_argument('--environment', type=Path, help='Static scanned-environment model dir (model.sdf + asset_manifest.json), e.g. an Echo-3 Mesh room scan')
     args = parser.parse_args()
     root = Path(__file__).resolve().parents[1]
     args.output.mkdir(parents=True, exist_ok=True)
@@ -28,7 +29,7 @@ def main():
          DifferentialDrive(('wheel_left_joint',), ('wheel_right_joint',), .033, .160), .01,
          'ROBOTIS Burger URDF; radius and separation from wheel collision geometry and joint origins'),
     ]
-    report = {'schema_version': 1, 'generated_at': datetime.now(timezone.utc).isoformat(), 'scope': 'Structural compatibility and wheel-derived odometry; no physical calibration or ROS bridge certification', 'robots': []}
+    report = {'environment': str(args.environment) if args.environment else None, 'schema_version': 1, 'generated_at': datetime.now(timezone.utc).isoformat(), 'scope': 'Structural compatibility and wheel-derived odometry; no physical calibration or ROS bridge certification', 'robots': []}
     for name, source, format, drive, height, provenance in cases:
         entry = {'robot': name, 'source': str(source), 'provenance': provenance, 'checks': [], 'status': 'failed'}
         report['robots'].append(entry)
@@ -37,7 +38,7 @@ def main():
             (args.output / f'{name}.json').write_text(json.dumps(description.manifest(), indent=2) + '\n')
             entry['checks'].append({'name': 'import_and_structure', 'status': 'passed'})
             sdf = args.output / f'{name}.sdf'
-            sdf.write_text(simulation_world(description, drive, {'turtlebot3_description': package}, height))
+            sdf.write_text(simulation_world(description, drive, {'turtlebot3_description': package}, height, args.environment))
             output = run_tool(['gz', 'sdf', '-k', str(sdf)])
             entry['checks'].append({'name': 'gazebo_sdf_validation', 'status': 'passed', 'output': output.strip()})
             for mode in ('forward', 'turn'):
