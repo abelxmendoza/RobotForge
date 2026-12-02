@@ -17,4 +17,5 @@ First simulation acceptance: a clean environment can generate the model, spawn O
 The first ecosystem milestone is the living-room world in RealmForge XR. The RobotForge foundation contributes measured Omega1 registry data, reproducible URDF/SDF, and motion acceptance evidence. The RobotForge app owns robot editing and simulation launch. Keep source and calibration provenance on robot revisions so the same model can be exercised against the RealmForge world geometry. Later ground robots, humanoids and drones will have motion-specific validation.
 
 - [Shared Darkstar Robotics plan](https://github.com/abelxmendoza/RobotForge-Hackathon/blob/main/docs/superpowers/plans/2026-11-29-darkstar-robotics.md)
+- Scanned-environment input is available: a static Echo-3 Mesh room model can be inlined into the drive world (`simulation_world(..., environment=...)`, see [simulation.md](simulation.md#scanned-environments-echo-3-mesh)). It is a candidate source for the living-room world alongside the RealSense capture plan.
 - [Living-room capture plan](https://github.com/abelxmendoza/RobotForge-Hackathon/blob/main/docs/superpowers/plans/2026-11-29-realsense-lingbot-map.md)

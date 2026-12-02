@@ -94,3 +94,56 @@ def test_gazebo_adapter_preserves_model_and_validates_assets(monkeypatch, tmp_pa
     bad = xml.replace('<link name="base"/>', '<link name="base"><visual name="v"><geometry><mesh><uri>package://missing/a.stl</uri></mesh></geometry></visual></link>')
     with pytest.raises(ValidationError, match='Missing package'):
         simulation_world(RobotDescription('sdf', bad, 'fixture'), drive)
+
+
+def _environment(tmp_path, name='living_room', static='true', uri=None, fmt='sim-asset-manifest'):
+    import json
+    env = tmp_path / name
+    (env / 'meshes').mkdir(parents=True)
+    (env / 'meshes' / 'collision.stl').write_text('solid x\nendsolid x\n')
+    (env / 'meshes' / 'textured_mesh.glb').write_bytes(b'glTF')
+    uri = uri or f'model://{name}/meshes/collision.stl'
+    (env / 'model.sdf').write_text(
+        f'<sdf version="1.9"><model name="{name}"><static>{static}</static><link name="body">'
+        f'<collision name="c"><geometry><mesh><uri>{uri}</uri></mesh></geometry></collision>'
+        f'<visual name="v"><geometry><mesh><uri>model://{name}/meshes/textured_mesh.glb</uri>'
+        '</mesh></geometry></visual></link></model></sdf>')
+    (env / 'asset_manifest.json').write_text(json.dumps({'format': fmt, 'version': 1}))
+    return env
+
+
+def test_scanned_environment_is_inlined_with_absolute_assets(tmp_path):
+    from robotforge.gazebo import simulation_world
+    xml = '<sdf version="1.9"><model name="rover"><link name="base"/><link name="left"/><link name="right"/><joint name="l" type="revolute"><parent>base</parent><child>left</child></joint><joint name="r" type="revolute"><parent>base</parent><child>right</child></joint></model></sdf>'
+    drive = DifferentialDrive(('l',), ('r',), .03, .16)
+    env = _environment(tmp_path)
+    world = ET.fromstring(simulation_world(RobotDescription('sdf', xml, 'fixture'), drive, environment=env))
+    names = [m.get('name') for m in world.findall('world/model')]
+    assert names == ['ground', 'living_room', 'rover']
+    uris = [u.text for u in world.findall('world/model[@name="living_room"]//uri')]
+    assert uris == [(env / 'meshes' / 'collision.stl').resolve().as_uri(),
+                    (env / 'meshes' / 'textured_mesh.glb').resolve().as_uri()]
+    assert world.findtext('world/model[@name="rover"]/plugin/left_joint') == 'l'
+
+
+@pytest.mark.parametrize('kwargs, match', [
+    ({'static': 'false'}, 'static'),
+    ({'fmt': 'other'}, 'sim-asset-manifest'),
+    ({'uri': 'model://living_room/../../etc/passwd'}, 'invalid environment asset'),
+    ({'uri': 'model://other/meshes/collision.stl'}, 'inside its model'),
+    ({'uri': 'model://living_room/meshes/missing.stl'}, 'invalid environment asset'),
+    ({'name': 'rover'}, 'clashes'),
+])
+def test_scanned_environment_rejected(tmp_path, kwargs, match):
+    from robotforge.gazebo import simulation_world
+    xml = '<sdf version="1.9"><model name="rover"><link name="base"/><link name="left"/><link name="right"/><joint name="l" type="revolute"><parent>base</parent><child>left</child></joint><joint name="r" type="revolute"><parent>base</parent><child>right</child></joint></model></sdf>'
+    drive = DifferentialDrive(('l',), ('r',), .03, .16)
+    with pytest.raises(ValidationError, match=match):
+        simulation_world(RobotDescription('sdf', xml, 'fixture'), drive, environment=_environment(tmp_path, **kwargs))
+
+
+def test_scanned_environment_needs_manifest(tmp_path):
+    from robotforge.gazebo import environment_model
+    (tmp_path / 'model.sdf').write_text('<sdf version="1.9"><model name="x"/></sdf>')
+    with pytest.raises(ValidationError, match='asset_manifest'):
+        environment_model(tmp_path)
